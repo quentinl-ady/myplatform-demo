@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The colors of the terminal page: its top bar under the status bar, its background under the navigation bar. -->
+    <style name="Theme.TerminalWeb" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">#F5F6F8</item>
+        <item name="android:statusBarColor">#FFFFFF</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:navigationBarColor">#F5F6F8</item>
+        <item name="android:windowLightNavigationBar">true</item>
+    </style>
+</resources>
