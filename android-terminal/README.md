@@ -66,14 +66,6 @@ Terminals have no debug mode: test the screens on an emulator or a phone (Androi
 ```
 
 In Settings, set the backend URL (`http://10.0.2.2:8080` for a backend on the emulator's computer), the web app URL for `web` (`http://10.0.2.2:4200`), and the ID of a terminal in one of your stores.
-
-## WebView app notes
-
-- It opens `{web app URL}/terminal?terminalId=…&api={backend URL}&app=android`.
-- It needs WebView 101 or later (the web app targets Chrome 101). With an older one, the app says so and offers *Open anyway*.
-- On Verifone terminals it needs the `com.verifone.permission.EXTERNAL_WEBVIEW` permission, which it declares.
-- Deploy the web app first: without the `/terminal` page, the app stays on its error screen.
-
 ## Limits
 
 - No authentication: knowing a terminal ID is enough to list its invoices and start a payment. Fine for a TEST demo only.
