@@ -17,4 +17,6 @@ public class RequestPayment {
     String returnUserId;
     /** Split, fee allocation and capture settings. Ignored by tokenization sessions. */
     AdvancedPaymentOptions advancedOptions;
+    /** Issuing tests: forces a 3D Secure challenge (attemptAuthentication = always, threeDSRequestorChallengeInd = 04, executeThreeD). */
+    Boolean forceThreeDS;
 }

@@ -22,14 +22,18 @@ export function createSplitForm(fb: FormBuilder, initial?: SplitSettings | null,
   }, { validators: splitValidator });
 }
 
-/** Capture mode + optional custom split. The split group is disabled (ignored) until customSplit is on. */
-export function createAdvancedOptionsForm(fb: FormBuilder): FormGroup {
-  const group = fb.nonNullable.group({
+/**
+ * Capture mode + optional custom split. The split group is disabled (ignored) until customSplit is on.
+ * With threeDS, the group also has a forceThreeDS toggle, shown by the panel and left out of toAdvancedOptions.
+ */
+export function createAdvancedOptionsForm(fb: FormBuilder, options: { threeDS?: boolean } = {}): FormGroup {
+  const group: FormGroup = fb.nonNullable.group({
     captureMode: ['IMMEDIATE' as CaptureMode],
     captureDelayHours: [24 as number | null],
     customSplit: [false],
     split: createSplitForm(fb),
   }, { validators: captureDelayValidator });
+  if (options.threeDS) group.addControl('forceThreeDS', fb.nonNullable.control(false));
   enableWhen(group.get('customSplit')!, group.get('split')!);
   return group;
 }

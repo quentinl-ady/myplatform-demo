@@ -72,7 +72,8 @@ public class IssuingPaymentCheckoutService {
     public PaymentSessionResponse createPaymentSession(String currencyCode, Long amount, String reference,
                                                        String storeRef, String activityReason,
                                                        String balanceAccountId, String returnUserId,
-                                                       AdvancedPaymentOptions advancedOptions) throws IOException, ApiException {
+                                                       AdvancedPaymentOptions advancedOptions,
+                                                       boolean forceThreeDS) throws IOException, ApiException {
 
         boolean embeddedPayment = "embeddedPayment".equals(activityReason);
         ResolvedPaymentOptions options = checkoutPaymentService.resolve(advancedOptions,
@@ -84,6 +85,9 @@ public class IssuingPaymentCheckoutService {
 
         AuthenticationData authenticationData = new AuthenticationData()
                 .threeDSRequestData(threeDSRequestData);
+        if (forceThreeDS) {
+            authenticationData.attemptAuthentication(AuthenticationData.AttemptAuthenticationEnum.ALWAYS);
+        }
 
         LineItem lineItem = new LineItem();
         lineItem.setDescription("Issuing card test payment");
@@ -127,6 +131,14 @@ public class IssuingPaymentCheckoutService {
             createCheckoutSessionRequest.setCountryCode(storeCustomer.getCountry());
         }
         options.applyTo(createCheckoutSessionRequest);
+
+        if (forceThreeDS) {
+            // 04: challenge requested (mandate), so the issuer shows the challenge instead of a frictionless flow.
+            createCheckoutSessionRequest.threeDS2RequestData(new CheckoutSessionThreeDS2RequestData()
+                    .threeDSRequestorChallengeInd(CheckoutSessionThreeDS2RequestData.ThreeDSRequestorChallengeIndEnum._04));
+            // After applyTo, which replaces additionalData for a manual capture.
+            createCheckoutSessionRequest.putAdditionalDataItem("executeThreeD", "true");
+        }
 
         CreateCheckoutSessionResponse response = paymentsApi.sessions(createCheckoutSessionRequest);
 

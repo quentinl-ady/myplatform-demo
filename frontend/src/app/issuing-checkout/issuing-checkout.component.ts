@@ -117,7 +117,7 @@ export class IssuingCheckoutComponent implements OnInit, OnDestroy {
       currencyCode: ['EUR', Validators.required],
       amount: [null as number | null, [Validators.required, Validators.min(0.01)]],
       reference: ['', [Validators.required, Validators.pattern(/\S/)]],
-      advanced: createAdvancedOptionsForm(this.fb)
+      advanced: createAdvancedOptionsForm(this.fb, { threeDS: true })
     }, { validators: commissionWithinAmount('amount', ['advanced', 'split']) });
 
     this.tokenizeForm = this.fb.group({
@@ -327,7 +327,8 @@ export class IssuingCheckoutComponent implements OnInit, OnDestroy {
       userId: this.issuingUserId,
       reference,
       returnUserId: this.userId,
-      advancedOptions
+      advancedOptions,
+      forceThreeDS: !!this.paymentAdvanced.get('forceThreeDS')?.value
     };
 
     this.unmountPaymentDropin();

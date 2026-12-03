@@ -63,6 +63,18 @@ const CAPTURE_HELP: Record<CaptureMode, string> = {
                             [group]="splitGroup" [currency]="currency" [amount]="amount"
                             [idPrefix]="idPrefix + '-split'"></app-split-fields>
         </fieldset>
+
+        <fieldset class="advanced-section" *ngIf="hasThreeDS">
+          <legend>3D Secure</legend>
+          <mat-slide-toggle formControlName="forceThreeDS" [attr.aria-describedby]="idPrefix + '-3ds-help'">
+            Force a 3D Secure challenge
+          </mat-slide-toggle>
+          <p class="helper-text" [id]="idPrefix + '-3ds-help'">
+            {{ forceThreeDS
+              ? 'Requests 3D Secure whatever the Dynamic 3D Secure rules (attemptAuthentication: always) and asks the issuer for a challenge (threeDSRequestorChallengeInd: 04). The card needs an email or phone for its authentication.'
+              : 'Default: the Dynamic 3D Secure rules of the merchant account decide, and the issuer can skip the challenge.' }}
+          </p>
+        </fieldset>
       </div>
     </section>
   `,
@@ -159,6 +171,15 @@ export class AdvancedOptionsComponent {
     return this.group.get('split') as FormGroup;
   }
 
+  /** Only groups created with createAdvancedOptionsForm(fb, { threeDS: true }). */
+  get hasThreeDS(): boolean {
+    return this.group.contains('forceThreeDS');
+  }
+
+  get forceThreeDS(): boolean {
+    return !!this.group.get('forceThreeDS')?.value;
+  }
+
   get captureHelp(): string {
     return CAPTURE_HELP[this.captureMode] ?? CAPTURE_HELP.IMMEDIATE;
   }
@@ -170,12 +191,13 @@ export class AdvancedOptionsComponent {
   }
 
   get summary(): string {
+    const threeDS = this.forceThreeDS ? ' · 3D Secure challenge' : '';
     const delay = Number(this.group.get('captureDelayHours')?.value);
     const capture = this.captureMode === 'DELAYED' && this.group.hasError('captureDelayHours')
       ? 'Delayed capture'
       : describeCaptureMode(this.captureMode, delay);
-    if (!this.customSplit) return `${capture} · Default split`;
+    if (!this.customSplit) return `${capture} · Default split${threeDS}`;
     const split = this.splitGroup.valid ? describeSplit(toSplitSettings(this.splitGroup, this.currency), this.currency) : '';
-    return split ? `${capture} · Custom split: ${split}` : `${capture} · Custom split`;
+    return (split ? `${capture} · Custom split: ${split}` : `${capture} · Custom split`) + threeDS;
   }
 }

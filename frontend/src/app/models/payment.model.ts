@@ -9,6 +9,8 @@ export interface SendPaymentPayload {
   /** Platform user the result page links back to when the payment uses a redirect. */
   returnUserId?: string;
   advancedOptions?: AdvancedPaymentOptions;
+  /** Issuing tests: forces a 3D Secure challenge (attemptAuthentication = always, threeDSRequestorChallengeInd = 04, executeThreeD). */
+  forceThreeDS?: boolean;
 }
 
 export interface SendPaymentResponse {

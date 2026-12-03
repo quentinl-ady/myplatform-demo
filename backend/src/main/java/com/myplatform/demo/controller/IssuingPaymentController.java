@@ -66,7 +66,8 @@ public class IssuingPaymentController {
                 user.getActivityReason(),
                 user.getBalanceAccountId(),
                 requestPayment.getReturnUserId(),
-                requestPayment.getAdvancedOptions());
+                requestPayment.getAdvancedOptions(),
+                Boolean.TRUE.equals(requestPayment.getForceThreeDS()));
 
         return ResponseEntity.ok(paymentSessionResponse);
     }
